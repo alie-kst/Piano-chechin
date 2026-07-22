@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>鋼琴課打卡</title>
+
+<!-- Add to Home Screen support -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="鋼琴打卡" />
+<meta name="theme-color" content="#4A2E22" />
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%234A2E22'/%3E%3Ccircle cx='38' cy='68' r='11' fill='%23C6963E'/%3E%3Ccircle cx='68' cy='60' r='11' fill='%23C6963E'/%3E%3Cpath d='M49 68 V28 L79 20 V60' stroke='%23C6963E' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%234A2E22'/%3E%3Ccircle cx='38' cy='68' r='11' fill='%23C6963E'/%3E%3Ccircle cx='68' cy='60' r='11' fill='%23C6963E'/%3E%3Cpath d='M49 68 V28 L79 20 V60' stroke='%23C6963E' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+  :root {
+    --ivory: #FAF6EE;
+    --ebony: #221D18;
+    --walnut: #4A2E22;
+    --brass: #C6963E;
+    --felt: #9C3B3B;
+    --line: #E7DFCF;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ivory);
+    color: var(--ebony);
+    font-family: 'Inter', system-ui, sans-serif;
+    padding-bottom: 40px;
+    min-height: 100vh;
+  }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+  input:focus-visible, button:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  header {
+    background: var(--walnut);
+    color: var(--ivory);
+    padding: max(28px, env(safe-area-inset-top)) 20px 22px;
+    border-bottom-left-radius: 18px;
+    border-bottom-right-radius: 18px;
+  }
+  header .title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 24px;
+    margin: 0;
+  }
+  header .subtitle {
+    color: rgba(250,246,238,0.7);
+    font-size: 13px;
+    margin: 6px 0 20px;
+  }
+
+  .strip {
+    display: flex;
+    gap: 3px;
+    height: 54px;
+    align-items: flex-end;
+  }
+  .strip .empty {
+    color: rgba(250,246,238,0.5);
+    font-size: 12px;
+  }
+  .key {
+    flex: 1;
+    max-width: 22px;
+    border-radius: 0 0 4px 4px;
+    border: 1px solid rgba(250,246,238,0.25);
+    background: rgba(250,246,238,0.15);
+    transition: height 0.2s ease;
+  }
+  .key.on { background: var(--brass); }
+
+  .stats {
+    display: flex;
+    gap: 16px;
+    margin-top: 18px;
+    font-size: 13px;
+  }
+  .stats b {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--brass);
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .section { padding: 18px 20px 6px; }
+  .row { display: flex; gap: 8px; }
+  .row input[type="date"], .row input[type="number"] {
+    flex: 1;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--ebony);
+    background: var(--ivory);
+  }
+  .row .add-btn {
+    background: var(--walnut);
+    color: var(--brass);
+    border: none;
+    border-radius: 8px;
+    width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .note-input {
+    width: 100%;
+    margin-top: 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--ebony);
+  }
+  .error { color: var(--felt); font-size: 12px; margin-top: 8px; }
+
+  .list { padding: 10px 20px 12px; }
+  .empty-msg { text-align: center; color: #8A7F6E; font-size: 13px; margin-top: 16px; }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .toggle {
+    width: 34px; height: 34px; flex-shrink: 0;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .toggle.on {
+    border-color: var(--brass);
+    background: var(--brass);
+    color: #fff;
+  }
+  .wallet-icon {
+    width: 34px; height: 34px; flex-shrink: 0;
+    border-radius: 8px;
+    background: #F1E8D5;
+    color: var(--walnut);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .item .content { flex: 1; min-width: 0; }
+  .item .top-line { display: flex; gap: 8px; align-items: baseline; }
+  .item .date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 500; font-size: 14px;
+  }
+  .item .weekday { font-size: 12px; color: #8A7F6E; }
+  .item .amount {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; color: var(--walnut); font-weight: 600;
+  }
+  .item .note {
+    margin: 2px 0 0; font-size: 12px; color: #6B6153;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .del-btn {
+    border: none; background: transparent; color: #C9B9A0;
+    padding: 6px; font-size: 16px;
+  }
+
+  .section-heading {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  }
+  .section-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700; font-size: 17px; margin: 0; color: var(--walnut);
+  }
+  .pay-stats {
+    display: flex; gap: 16px; margin-bottom: 10px; font-size: 12px; color: #6B6153;
+  }
+  .pay-stats b {
+    font-family: 'IBM Plex Mono', monospace; color: var(--walnut);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-row">
+    <span style="font-size:20px;">🎵</span>
+    <h1>鋼琴課打卡</h1>
+  </div>
+  <p class="subtitle">每上完一堂課，就點亮一個琴鍵</p>
+  <div class="strip" id="strip"></div>
+  <div class="stats">
+    <span>📅 本月 <b id="monthCount">0</b> 堂</span>
+    <span>🔥 累計 <b id="totalCount">0</b> 堂</span>
+  </div>
+</header>
+
+<div class="section">
+  <div class="card">
+    <div class="row">
+      <input type="date" id="newDate" />
+      <button class="add-btn" id="addEntryBtn" aria-label="新增打卡">＋</button>
+    </div>
+    <input type="text" class="note-input" id="newNote" placeholder="這堂課學了什麼？（選填）" />
+  </div>
+  <p class="error" id="entryError" style="display:none;"></p>
+</div>
+
+<div class="list" id="entryList"></div>
+
+<div class="section" style="padding-top:0;">
+  <div class="section-heading">
+    <span style="font-size:16px;">💰</span>
+    <h2>繳費紀錄</h2>
+  </div>
+  <div class="pay-stats">
+    <span>本月已繳 <b id="monthPaid">NT$0</b></span>
+    <span>累計已繳 <b id="totalPaid">NT$0</b></span>
+  </div>
+  <div class="card">
+    <div class="row">
+      <input type="date" id="newPayDate" style="flex:1.2;" />
+      <input type="number" inputmode="numeric" min="0" id="newPayAmount" placeholder="金額" />
+      <button class="add-btn" id="addPayBtn" aria-label="新增繳費紀錄">＋</button>
+    </div>
+    <input type="text" class="note-input" id="newPayNote" placeholder="備註，例如：8堂課學費（選填）" />
+  </div>
+</div>
+
+<div class="list" id="payList"></div>
+
+<script>
+(function () {
+  const ENTRY_KEY = "piano-checkin-entries";
+  const PAY_KEY = "piano-payment-records";
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function todayStr() {
+    const d = new Date();
+    return d.toISOString().slice(0, 10);
+  }
+  function formatDate(str) {
+    const d = new Date(str + "T00:00:00");
+    return `${d.getMonth() + 1}/${d.getDate()}`;
+  }
+  function weekdayLabel(str) {
+    const days = ["日", "一", "二", "三", "四", "五", "六"];
+    const d = new Date(str + "T00:00:00");
+    return `週${days[d.getDay()]}`;
+  }
+  function formatMoney(n) {
+    return `NT$${n.toLocaleString("zh-Hant")}`;
+  }
+  function loadJSON(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function saveJSON(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {
+      showEntryError("儲存失敗，請確認瀏覽器允許儲存資料。");
+    }
+  }
+  function showEntryError(msg) {
+    const el = document.getElementById("entryError");
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+
+  let entries = loadJSON(ENTRY_KEY);
+  let payments = loadJSON(PAY_KEY);
+
+  document.getElementById("newDate").value = todayStr();
+  document.getElementById("newPayDate").value = todayStr();
+
+  function render() {
+    const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date));
+    const now = new Date();
+    const thisMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const monthCount = entries.filter(e => e.attended && e.date.startsWith(thisMonthKey)).length;
+    const attendedTotal = entries.filter(e => e.attended).length;
+
+    document.getElementById("monthCount").textContent = monthCount;
+    document.getElementById("totalCount").textContent = attendedTotal;
+
+    // piano strip: last 14, oldest to newest
+    const strip = [...sorted].slice(0, 14).reverse();
+    const stripEl = document.getElementById("strip");
+    stripEl.innerHTML = "";
+    if (strip.length === 0) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "還沒有紀錄，新增第一堂課吧！";
+      stripEl.appendChild(p);
+    } else {
+      strip.forEach(e => {
+        const div = document.createElement("div");
+        div.className = "key" + (e.attended ? " on" : "");
+        div.style.height = e.attended ? "54px" : "40px";
+        div.title = `${formatDate(e.date)} ${e.attended ? "已上課" : "未打卡"}`;
+        stripEl.appendChild(div);
+      });
+    }
+
+    // entry list
+    const listEl = document.getElementById("entryList");
+    listEl.innerHTML = "";
+    if (sorted.length === 0) {
+      const p = document.createElement("p");
+      p.className = "empty-msg";
+      p.textContent = "尚無打卡紀錄";
+      listEl.appendChild(p);
+    }
+    sorted.forEach(e => {
+      const item = document.createElement("div");
+      item.className = "item";
+      item.innerHTML = `
+        <button class="toggle ${e.attended ? "on" : ""}" aria-pressed="${e.attended}" aria-label="${e.attended ? "標記為未上課" : "標記為已上課"}">${e.attended ? "✓" : ""}</button>
+        <div class="content">
+          <div class="top-line">
+            <span class="date">${formatDate(e.date)}</span>
+            <span class="weekday">${weekdayLabel(e.date)}</span>
+          </div>
+          ${e.note ? `<p class="note">${escapeHtml(e.note)}</p>` : ""}
+        </div>
+        <button class="del-btn" aria-label="刪除此筆紀錄">🗑</button>
+      `;
+      item.querySelector(".toggle").addEventListener("click", () => {
+        e.attended = !e.attended;
+        saveJSON(ENTRY_KEY, entries);
+        render();
+      });
+      item.querySelector(".del-btn").addEventListener("click", () => {
+        entries = entries.filter(x => x.id !== e.id);
+        saveJSON(ENTRY_KEY, entries);
+        render();
+      });
+      listEl.appendChild(item);
+    });
+
+    // payments
+    const sortedPay = [...payments].sort((a, b) => b.date.localeCompare(a.date));
+    const totalPaid = payments.reduce((s, p) => s + p.amount, 0);
+    const monthPaid = payments.filter(p => p.date.startsWith(thisMonthKey)).reduce((s, p) => s + p.amount, 0);
+    document.getElementById("totalPaid").textContent = formatMoney(totalPaid);
+    document.getElementById("monthPaid").textContent = formatMoney(monthPaid);
+
+    const payListEl = document.getElementById("payList");
+    payListEl.innerHTML = "";
+    if (sortedPay.length === 0) {
+      const p = document.createElement("p");
+      p.className = "empty-msg";
+      p.textContent = "尚無繳費紀錄";
+      payListEl.appendChild(p);
+    }
+    sortedPay.forEach(p => {
+      const item = document.createElement("div");
+      item.className = "item";
+      item.innerHTML = `
+        <div class="wallet-icon">💰</div>
+        <div class="content">
+          <div class="top-line">
+            <span class="date">${formatDate(p.date)}</span>
+            <span class="amount">${formatMoney(p.amount)}</span>
+          </div>
+          ${p.note ? `<p class="note">${escapeHtml(p.note)}</p>` : ""}
+        </div>
+        <button class="del-btn" aria-label="刪除此筆繳費紀錄">🗑</button>
+      `;
+      item.querySelector(".del-btn").addEventListener("click", () => {
+        payments = payments.filter(x => x.id !== p.id);
+        saveJSON(PAY_KEY, payments);
+        render();
+      });
+      payListEl.appendChild(item);
+    });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.getElementById("addEntryBtn").addEventListener("click", () => {
+    const dateEl = document.getElementById("newDate");
+    const noteEl = document.getElementById("newNote");
+    if (!dateEl.value) return;
+    entries.push({ id: uid(), date: dateEl.value, note: noteEl.value.trim(), attended: true });
+    saveJSON(ENTRY_KEY, entries);
+    noteEl.value = "";
+    render();
+  });
+
+  document.getElementById("addPayBtn").addEventListener("click", () => {
+    const dateEl = document.getElementById("newPayDate");
+    const amountEl = document.getElementById("newPayAmount");
+    const noteEl = document.getElementById("newPayNote");
+    const amount = Number(amountEl.value);
+    if (!dateEl.value || !amount || amount <= 0) return;
+    payments.push({ id: uid(), date: dateEl.value, amount, note: noteEl.value.trim() });
+    saveJSON(PAY_KEY, payments);
+    amountEl.value = "";
+    noteEl.value = "";
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
